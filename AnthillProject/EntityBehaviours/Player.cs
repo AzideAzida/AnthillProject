@@ -63,8 +63,8 @@ public sealed class Player : Entity, IDisposable{
             var c = new Coordinates(x, y) + CurrentChunk.SaveCoordinates;
             if(CurrentChunk.Parent.IsChunkLoaded(c))
                 return;
-            CurrentChunk.Parent.LoadChunk(
-                c //, 200
+            CurrentChunk.Parent.LoadTempChunkForTicks(
+                c , 200
             );
         }
 
