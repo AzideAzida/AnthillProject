@@ -6,8 +6,6 @@ using AnthillProject.Core.Utilities;
 namespace AnthillProject.Core.Entities;
 
 public abstract class Entity : IEntity{
-    private const float PositionRoundingMargin = 0.005f;
-    
     public virtual void Init(){}
 
     //When overriding this, please remember to call the base method!
