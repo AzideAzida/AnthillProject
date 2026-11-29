@@ -23,8 +23,14 @@ public class Chunk : TiledObject<ITile>, IChunk{
 
     public override void Simulate(){
         base.Simulate();
-        foreach(var i in LoadedEntities)
-            i.Simulate();
+        for(int i = 0; i < LoadedEntities.Count; i++){
+            var entity = LoadedEntities[i];
+            entity.Simulate();
+
+            //If the entity leaves the chunk:
+            if(!LoadedEntities.Contains(entity))
+                i--;
+        }
     }
     public IServer Parent{get; set;}
 

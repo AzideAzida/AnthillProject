@@ -5,7 +5,6 @@ using AnthillProject.Core.Math;
 using AnthillProject.Core.Map.Tiles;
 using AnthillProject.Core.Server;
 using SkiaSharp;
-using AnthillProject.TileBehaviours;
 using AnthillProject.Core.Utilities;
 
 namespace AnthillProject.Core.Map.Chunks;
@@ -64,7 +63,7 @@ public readonly struct ChunkProfile : IChunk{
                     var EntityChunk = TargetEntity.CurrentChunk;
                     var CurrentServer = EntityChunk.Parent;
                     var ChunkCoordinate = EntityChunk.SaveCoordinates +
-                        EntityChunk.GetPossibleExitChunkRelativeCoordinates(new Coordinates(TileCoordinateX, TileCoordinateY));
+                        MiscUtils.GetPossibleExitChunkRelativeCoordinates(EntityChunk, new Vector2(TileCoordinateX, TileCoordinateY));
                     var CurrentChunk = CurrentServer.GetChunk(ChunkCoordinate);
 
                     TileCoordinateX = (byte)TileCoordinateX % CurrentChunk.GetSizeX();
@@ -91,7 +90,7 @@ public readonly struct ChunkProfile : IChunk{
                     }
                 }
                 catch{
-                    Tiles[x, y] = new Grassland(new TileProviderArgs());
+                    Tiles[x, y] = new UnknownTile(new TileProviderArgs());
                 }
             }
         
@@ -120,8 +119,6 @@ public readonly struct ChunkProfile : IChunk{
         get => throw new NotSupportedException("Because ChunkProfiles can't (or rather shouldn't) be saved, they cannot have SaveCoordinates.");
         set => throw new NotSupportedException("Because ChunkProfiles can't (or rather shouldn't) be saved, they cannot have SaveCoordinates.");
     }
-    public Coordinates GetPossibleExitChunkRelativeCoordinates(int x, int y) =>
-        throw new NotSupportedException("Since ChunkProfiles cannot have parents, they cannot have neighboor chunks.");
     public Coordinates GetCoordinates(ITile tile) =>
         throw new NotSupportedException("ChunkProfiles cannot provide a tile's coordinates.");
 }

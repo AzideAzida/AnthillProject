@@ -22,15 +22,15 @@ public abstract class Entity : IEntity{
             ||  Position.y <  0
             ||  Position.x <  0
         ){
-            CurrentChunk =
-            CurrentChunk.Parent.GetChunk(
-                CurrentChunk.SaveCoordinates +
-                CurrentChunk.GetPossibleExitChunkRelativeCoordinates(CurrentChunk.SaveCoordinates)
-            );
-            var chunk = CurrentChunk;
-
             var x = Position.x;
             var y = Position.y;
+            CurrentChunk =
+            CurrentChunk.Parent.GetChunk(
+                MiscUtils.GetPossibleExitChunkRelativeCoordinates(CurrentChunk, Position) +
+                CurrentChunk.SaveCoordinates
+            );
+
+            var chunk = CurrentChunk;
 
             /**/ if(Position.x >= chunk.GetSizeX()) x = MathF.Abs(chunk.GetSizeX() - Position.x);
             else if(Position.x <  0               ) x =           chunk.GetSizeX() + Position.x ;

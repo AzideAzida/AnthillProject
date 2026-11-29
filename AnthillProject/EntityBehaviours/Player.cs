@@ -57,19 +57,21 @@ public sealed class Player : Entity, IDisposable{
 
         Velocity = CurrentSpeed;
         
-        void Load(Coordinates c){
-            if(CurrentChunk != null && !CurrentChunk.Parent.IsChunkLoaded(c))
-                CurrentChunk.Parent.LoadTempChunkForTicks(
-                    new Coordinates(
-                        CurrentChunk.SaveCoordinates.x,
-                        CurrentChunk.SaveCoordinates.y
-                    ) + c, 200);
+        void Load(int x, int y){
+            if(CurrentChunk == null)
+                return;
+            var c = new Coordinates(x, y) + CurrentChunk.SaveCoordinates;
+            if(CurrentChunk.Parent.IsChunkLoaded(c))
+                return;
+            CurrentChunk.Parent.LoadChunk(
+                c //, 200
+            );
         }
 
         //I'm sorry.
-        Load(new Coordinates(-1, 1)); Load(new Coordinates(0, 1)); Load(new Coordinates(1, 1));
-        Load(new Coordinates(-1, 0)); Load(new Coordinates(0, 0)); Load(new Coordinates(1, 0));
-        Load(new Coordinates(-1,-1)); Load(new Coordinates(0,-1)); Load(new Coordinates(1,-1));
+        Load(-1, 1); Load(0, 1); Load(1, 1);
+        Load(-1, 0); Load(0, 0); Load(1, 0);
+        Load(-1,-1); Load(0,-1); Load(1,-1);
     }
     public override void Init(){
         if(!Players.Contains(this))

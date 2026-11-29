@@ -27,16 +27,6 @@ public interface IChunk : ISimulable, IParented<IServer>{
     //Likewise, when an ISaveManager loads an existing chunk from coordinates, this will be set to those coordinates.
     Coordinates SaveCoordinates{get; set;}
 
-    //Should check wether the provided values are out of bounds depending on GetSize methods.
-    //If they are, return the coordinates of the chunk it would then move to relative to this chunk.
-    //If they aren't, return (0, 0).
-    Coordinates GetPossibleExitChunkRelativeCoordinates(Coordinates coordinates) =>
-        //Also, nifty little implicit body in interface! Didn't know you could do this.
-        new Coordinates(
-            (int)MathF.Floor(coordinates.x / GetSizeX()),
-            (int)MathF.Floor(coordinates.y / GetSizeY())
-        );
-    
     //This should not unload it, as the server will already take care of that.
     //Instead, this should do stuff like taking care of disposing any stuff it may be using.
     void OnUnload();
