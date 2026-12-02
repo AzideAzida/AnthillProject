@@ -11,6 +11,8 @@ using Silk.NET.Windowing.Glfw;
 using SkiaSharp;
 
 namespace AnthillProject.Core.Client;
+
+//TODO: Violently resizing the window seems to skyrocket memory usage. WTF?
 public class SilkDotNetLocalClient : IClient{
     #region Rendering
         private Vector2D<int> DrawingSize;
@@ -22,8 +24,8 @@ public class SilkDotNetLocalClient : IClient{
             {
                 var size = window.GetFullSize();
                 DrawingSize = new Vector2D<int>(
-                    System.Math.Clamp(size.X, 32, OriginalWindowSize),
-                    System.Math.Clamp(size.Y, 32, OriginalWindowSize)
+                    System.Math.Clamp(size.X, 32, int.MaxValue),
+                    System.Math.Clamp(size.Y, 32, int.MaxValue)
                 );
             }
 
@@ -151,15 +153,29 @@ public class SilkDotNetLocalClient : IClient{
                     i.Scroll        += OnMouseScroll        ;
                 }
             };
+
             window.Render += d => Render();
 
             window.Initialize();
             using var grGlInterface = GRGlInterface.Create(name => window.GLContext!.TryGetProcAddress(name, out var addr) ? addr : 0);
             grGlInterface.Validate();
             GrContext = GRContext.CreateGl(grGlInterface);
-            var renderTarget = new GRBackendRenderTarget(OriginalWindowSize, OriginalWindowSize, 0, 8, new GRGlFramebufferInfo(0, 0x8058));
-            using var surface = SKSurface.Create(GrContext, renderTarget, GRSurfaceOrigin.BottomLeft, SKColorType.Rgba8888);
-            Canvas = surface.Canvas;
+            SKSurface? surface = null;
+            GRBackendRenderTarget? backendRenderTarget = null;
+            void ResizeCanvas(int sizex, int sizey){
+                if(surface != null)
+                    surface.Dispose();
+                if(Canvas != null)
+                    Canvas.Dispose();
+                if(backendRenderTarget != null)
+                    backendRenderTarget.Dispose();
+                backendRenderTarget = new GRBackendRenderTarget(sizex, sizey, 0, 8, new GRGlFramebufferInfo(0, 0x8058));
+                surface = SKSurface.Create(GrContext, backendRenderTarget, GRSurfaceOrigin.BottomLeft, SKColorType.Rgba8888);
+                Canvas = surface.Canvas;
+            }
+            window.FramebufferResize += (i) => ResizeCanvas(i.X, i.Y);
+
+            ResizeCanvas(512, 512);
 
             window.Run();
 
@@ -169,6 +185,13 @@ public class SilkDotNetLocalClient : IClient{
 
             Canvas.Dispose();
             GrContext.Dispose();
+
+            if(surface != null)
+                surface.Dispose();
+            if(Canvas != null)
+                Canvas.Dispose();
+            if(backendRenderTarget != null)
+                backendRenderTarget.Dispose();
 
             //The following code is to make sure that the server thread stops before this one does.
             var ServerIsntFinished = true;
