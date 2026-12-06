@@ -11,6 +11,7 @@ using AnthillProject.Core.Persistent.Saving;
 using AnthillProject.ChunkGenerators;
 using AnthillProject.Core.Map.Chunks.Generation;
 using AnthillProject.Core.Persistent;
+using AnthillProject.Core.Map.Chunks;
 
 namespace AnthillProject.Core;
 public sealed class Program{
@@ -30,6 +31,7 @@ public sealed class Program{
             Instance = this;
         else
             throw new InvalidOperationException("Cannot instantiate Program because it's instance isn't null!");
+        new SimplexChunkGenerator().Generate(new Chunk());
         
         //Deletes all persistent data. This is only temporary until I work all the kinks out of the persistence system.
         if(Directory.Exists("./PersistentData"))
@@ -38,9 +40,9 @@ public sealed class Program{
         InstanceProviderManager = new DefaultInstanceProviderManager();
         Client = new SilkDotNetLocalClient();
 
-        InstanceProviderManager.RegisterInstanceProvider<ITile           >(UnknownTile                .ProviderInstance);
-        InstanceProviderManager.RegisterInstanceProvider<ITile           >(Ocean                      .ProviderInstance);
-        InstanceProviderManager.RegisterInstanceProvider<ITile           >(Grassland                  .ProviderInstance);
+        InstanceProviderManager.RegisterInstanceProvider<ITile          >(UnknownTile                .ProviderInstance);
+        InstanceProviderManager.RegisterInstanceProvider<ITile          >(Ocean                      .ProviderInstance);
+        InstanceProviderManager.RegisterInstanceProvider<ITile          >(Grassland                  .ProviderInstance);
 
         InstanceProviderManager.RegisterInstanceProvider<IEntity        >(UnknownEntity              .ProviderInstance);
         InstanceProviderManager.RegisterInstanceProvider<IEntity        >(Player                     .ProviderInstance);
@@ -48,12 +50,13 @@ public sealed class Program{
         InstanceProviderManager.RegisterInstanceProvider<IChunkCodec    >(DefaultChunkCodecV1        .ProviderInstance);
 
         InstanceProviderManager.RegisterInstanceProvider<IChunkGenerator>(TestChunkGenerator         .ProviderInstance);
+        InstanceProviderManager.RegisterInstanceProvider<IChunkGenerator>(SimplexChunkGenerator      .ProviderInstance);
         InstanceProviderManager.RegisterInstanceProvider<IChunkGenerator>(PlaceholderChunkGenerator  .ProviderInstance);
 
         PersistentDataManager = new DefaultPersistentDataManager();
         SaveManager = new DefaultDiskSaveManager(PersistentDataManager);
 
-        var ChunkGenerator = new TestChunkGenerator();
+        var ChunkGenerator = new SimplexChunkGenerator();
         if(!SaveManager.SaveExists(0))
             SaveManager.CreateSave(0, ChunkGenerator);
 
