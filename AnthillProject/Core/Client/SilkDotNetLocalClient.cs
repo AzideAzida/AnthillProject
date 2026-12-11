@@ -36,8 +36,8 @@ public class SilkDotNetLocalClient : IClient{
                 Canvas.DrawBitmap(img, x, y, SKSamplingOptions.Default);
             }
 
-            float RelativizeX() => MathF.Floor(MathUtils.GetDecimals(Program.Instance.CurrentEntity.Position.x) * GetTileTextureWidth () /*- (WinSize.X / 2)*/);
-            float RelativizeY() => MathF.Floor(MathUtils.GetDecimals(Program.Instance.CurrentEntity.Position.y) * GetTileTextureHeight() /*- (WinSize.Y / 2)*/);
+            float RelativizeX() => MathF.Floor(MathUtils.GetDecimals(Program.Instance.CurrentEntity.Position.X) * GetTileTextureWidth () /*- (WinSize.X / 2)*/);
+            float RelativizeY() => MathF.Floor(MathUtils.GetDecimals(Program.Instance.CurrentEntity.Position.Y) * GetTileTextureHeight() /*- (WinSize.Y / 2)*/);
 
             Canvas.Clear(SKColors.Aqua);
 
@@ -58,12 +58,12 @@ public class SilkDotNetLocalClient : IClient{
                 var size = i.GetSize();
 
                 //Checking if the entity's size is too small.
-                if(size.x <= 0 || size.y <= 0)
+                if(size.X <= 0 || size.Y <= 0)
                     continue;
 
                 Draw(GetEntityTexture(i),
-                                    GetTileTextureWidth () * (i.Position.x - (size.x / 2)) - RelativizeX()                        ,
-                    InvertYPosition(GetTileTextureHeight() * (i.Position.y + (size.y / 2)) - RelativizeY()) + GetTileTextureHeight()
+                                    GetTileTextureWidth () * (i.Position.X - (size.X / 2)) - RelativizeX()                        ,
+                    InvertYPosition(GetTileTextureHeight() * (i.Position.Y + (size.Y / 2)) - RelativizeY()) + GetTileTextureHeight()
                 );
             }
 
@@ -79,8 +79,8 @@ public class SilkDotNetLocalClient : IClient{
         protected virtual SKBitmap GetEntityTexture(IEntity entity){
             var size = entity.GetSize();
             return GraphicUtils.ResizeImage(entity.GetTexture(), 
-                (int)(size.x * GetTileTextureWidth ()),
-                (int)(size.y * GetTileTextureHeight())
+                (int)(size.X * GetTileTextureWidth ()),
+                (int)(size.Y * GetTileTextureHeight())
             );
         }
 

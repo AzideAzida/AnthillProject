@@ -1,4 +1,4 @@
-using AnthillProject.Core.Math;
+using System.Numerics;
 using AnthillProject.Core.Map.Chunks;
 using AnthillProject.Core.Interfaces;
 using AnthillProject.Core.Providing;

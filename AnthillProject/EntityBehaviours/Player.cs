@@ -1,5 +1,6 @@
 using SkiaSharp;
 using AnthillProject.Core.Math;
+using System.Numerics;
 using AnthillProject.Core.Entities;
 using AnthillProject.Core;
 using AnthillProject.Core.Utilities;
@@ -15,8 +16,8 @@ public sealed class Player : Entity, IDisposable{
         
         client.OnKeyboardKeyDown += (keyboard, key) => {
             foreach(var i in Players){
-                float x = i.CurrentSpeed.x;
-                float y = i.CurrentSpeed.y;
+                float x = i.CurrentSpeed.X;
+                float y = i.CurrentSpeed.Y;
 
                 if(key == Key.D) x =  Speed;
                 if(key == Key.A) x = -Speed;
@@ -29,8 +30,8 @@ public sealed class Player : Entity, IDisposable{
 
         client.OnKeyboardKeyUp += (keyboard, key) => {
             foreach(var i in Players){
-                float x = i.CurrentSpeed.x;
-                float y = i.CurrentSpeed.y;
+                float x = i.CurrentSpeed.X;
+                float y = i.CurrentSpeed.Y;
 
                 if(key == Key.D) x = 0;
                 if(key == Key.A) x = 0;

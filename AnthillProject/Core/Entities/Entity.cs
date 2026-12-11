@@ -1,4 +1,4 @@
-using AnthillProject.Core.Math;
+using System.Numerics;
 using SkiaSharp;
 using AnthillProject.Core.Map.Chunks;
 using AnthillProject.Core.Utilities;
@@ -15,15 +15,15 @@ public abstract class Entity : IEntity{
 
         //Checking if the entity has left the chunk.
         if(CurrentChunk != null &&
-                Position.x >= CurrentChunk.GetSizeX()
+                Position.X >= CurrentChunk.GetSizeX()
 #pragma warning disable CS8602 // Dereference of a possibly null reference.
-            ||  Position.y >= CurrentChunk.GetSizeY()
+            ||  Position.Y >= CurrentChunk.GetSizeY()
 #pragma warning restore CS8602 // Dereference of a possibly null reference.
-            ||  Position.y <  0
-            ||  Position.x <  0
+            ||  Position.Y <  0
+            ||  Position.X <  0
         ){
-            var x = Position.x;
-            var y = Position.y;
+            var x = Position.X;
+            var y = Position.Y;
             CurrentChunk =
             CurrentChunk.Parent.GetChunk(
                 MiscUtils.GetPossibleExitChunkRelativeCoordinates(CurrentChunk, Position) +
@@ -32,11 +32,11 @@ public abstract class Entity : IEntity{
 
             var chunk = CurrentChunk;
 
-            /**/ if(Position.x >= chunk.GetSizeX()) x = MathF.Abs(chunk.GetSizeX() - Position.x);
-            else if(Position.x <  0               ) x =           chunk.GetSizeX() + Position.x ;
+            /**/ if(Position.X >= chunk.GetSizeX()) x = MathF.Abs(chunk.GetSizeX() - Position.X);
+            else if(Position.X <  0               ) x =           chunk.GetSizeX() + Position.X ;
 
-            /**/ if(Position.y >= chunk.GetSizeY()) y = MathF.Abs(chunk.GetSizeY() - Position.y);
-            else if(Position.y <  0               ) y =           chunk.GetSizeY() + Position.y ;
+            /**/ if(Position.Y >= chunk.GetSizeY()) y = MathF.Abs(chunk.GetSizeY() - Position.Y);
+            else if(Position.Y <  0               ) y =           chunk.GetSizeY() + Position.Y ;
 
             Position = new Vector2(x, y);
         }

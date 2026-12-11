@@ -1,4 +1,4 @@
-using AnthillProject.Core.Math;
+using System.Numerics;
 using AnthillProject.Core.Providing;
 
 namespace AnthillProject.Core.Entities;

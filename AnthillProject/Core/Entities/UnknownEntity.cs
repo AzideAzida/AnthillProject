@@ -1,5 +1,5 @@
 using SkiaSharp;
-using AnthillProject.Core.Math;
+using System.Numerics;
 using AnthillProject.Core.Providing;
 using AnthillProject.Core.Utilities;
 

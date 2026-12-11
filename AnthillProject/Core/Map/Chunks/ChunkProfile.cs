@@ -2,6 +2,7 @@
 
 using AnthillProject.Core.Entities;
 using AnthillProject.Core.Math;
+using System.Numerics;
 using AnthillProject.Core.Map.Tiles;
 using AnthillProject.Core.Server;
 using SkiaSharp;
@@ -57,8 +58,8 @@ public readonly struct ChunkProfile : IChunk{
             for(int y = 0; y < GetSizeY(); y++){
                 try{
                     //This gets floored because some weird shit happens if you don't. Took me a week to figure that out...
-                    var TileCoordinateX = (int)MathF.Floor(TargetEntity.Position.x - xHalf + x);
-                    var TileCoordinateY = (int)MathF.Floor(TargetEntity.Position.y - yHalf + y);
+                    var TileCoordinateX = (int)MathF.Floor(TargetEntity.Position.X - xHalf + x);
+                    var TileCoordinateY = (int)MathF.Floor(TargetEntity.Position.Y - yHalf + y);
 
                     var EntityChunk = TargetEntity.CurrentChunk;
                     var CurrentServer = EntityChunk.Parent;
@@ -75,15 +76,15 @@ public readonly struct ChunkProfile : IChunk{
                     //Getting the entities. Kinda scuffed, but will do for now.
                     foreach(var i in CurrentChunk.LoadedEntities){
                         if(
-                            MathF.Floor(i.Position.x) == TileCoordinateX &&
-                            MathF.Floor(i.Position.y) == TileCoordinateY
+                            MathF.Floor(i.Position.X) == TileCoordinateX &&
+                            MathF.Floor(i.Position.Y) == TileCoordinateY
                         )
 
                         loadedEntities.Add(
                             new DummyEntity(i,
                                 new Vector2(
-                                    x + MathUtils.GetDecimals(i.Position.x),
-                                    y + MathUtils.GetDecimals(i.Position.y)
+                                    x + MathUtils.GetDecimals(i.Position.X),
+                                    y + MathUtils.GetDecimals(i.Position.Y)
                                 )
                             )
                         );

@@ -6,6 +6,7 @@ using AnthillProject.Core.Map.Tiles;
 using AnthillProject.Core.Entities;
 using static AnthillProject.Core.Utilities.BinaryUtils;
 using System.Text;
+using System.Numerics;
 
 namespace AnthillProject.Core.Persistent.Saving;
 
@@ -213,12 +214,12 @@ public class DefaultChunkCodecV1 : IChunkCodec{
         //Writing all entities.
         foreach(var i in entities){
             //Position.
-            temp1.AddRange(GetBytesBE(i.Position.x));
-            temp1.AddRange(GetBytesBE(i.Position.y));
+            temp1.AddRange(GetBytesBE(i.Position.X));
+            temp1.AddRange(GetBytesBE(i.Position.Y));
 
             //Velocity.
-            temp1.AddRange(GetBytesBE(i.Velocity.x));
-            temp1.AddRange(GetBytesBE(i.Velocity.y));
+            temp1.AddRange(GetBytesBE(i.Velocity.X));
+            temp1.AddRange(GetBytesBE(i.Velocity.Y));
 
             //Provider and arbitrary data. Both are pallete entries.
             temp1.AddRange(GetBytesBE(EntityProviderPallete[i.GetProviderIdentifier()]));

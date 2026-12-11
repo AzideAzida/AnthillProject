@@ -1,5 +1,6 @@
 using AnthillProject.Core.Map.Chunks;
 using AnthillProject.Core.Math;
+using System.Numerics;
 using AnthillProject.Core.Persistent.Saving;
 
 namespace AnthillProject.Core.Utilities;
@@ -10,8 +11,8 @@ public static class MiscUtils{
 
     public static Coordinates GetPossibleExitChunkRelativeCoordinates(IChunk chunk, Vector2 pos) =>
         new Coordinates(
-            (int)MathF.Floor(pos.x / chunk.GetSizeX()),
-            (int)MathF.Floor(pos.y / chunk.GetSizeY())
+            (int)MathF.Floor(pos.X / chunk.GetSizeX()),
+            (int)MathF.Floor(pos.Y / chunk.GetSizeY())
         );
 
     //If the provided object is null or doesn't implement IDisposable, does nothing and returns false.
