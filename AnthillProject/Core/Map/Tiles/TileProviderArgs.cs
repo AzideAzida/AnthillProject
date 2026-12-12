@@ -1,4 +1,3 @@
-using AnthillProject.Core.Math;
 using AnthillProject.Core.Providing;
 
 namespace AnthillProject.Core.Map.Tiles;

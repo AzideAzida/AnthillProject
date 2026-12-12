@@ -1,6 +1,5 @@
 using SkiaSharp;
 using AnthillProject.Core.Map.Tiles;
-using AnthillProject.Core.Providing;
 using AnthillProject.Core.Utilities;
 namespace AnthillProject.TileBehaviours;
 
@@ -17,10 +16,8 @@ public class Grassland : Tile{
 
     public Grassland(TileProviderArgs Args):base(Args){}
 
-    public override string GetProviderIdentifier() => ProviderInstance.GetIdentifier();
-    internal static IInstanceProvider<ITile> ProviderInstance = new Provider();
-    private sealed class Provider : IInstanceProvider<ITile>{
-        public ITile ProvideInstance(object Args) =>
-            new Grassland((TileProviderArgs)Args);
-    }
+    public override string GetProviderIdentifier() => PrID;
+    private readonly static string PrID;
+    static Grassland() => PrID = typeof(
+           Grassland).FullName!;
 }

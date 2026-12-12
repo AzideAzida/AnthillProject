@@ -7,10 +7,12 @@ using AnthillProject.Core.Map.Tiles;
 using AnthillProject.Core.Server;
 using SkiaSharp;
 using AnthillProject.Core.Utilities;
+using AnthillProject.Core.Providing;
 
 namespace AnthillProject.Core.Map.Chunks;
 
 public readonly struct ChunkProfile : IChunk{
+    [ExemptFromDynamicLoading]
     private class DummyEntity : Entity{
         private readonly IEntity Source;
         public override Vector2 GetSize() => 

@@ -1,5 +1,3 @@
-using AnthillProject.Core.Providing;
-
 namespace AnthillProject.Core.Map.Tiles;
 
 public class UnknownTile : Tile{
@@ -12,10 +10,8 @@ public class UnknownTile : Tile{
     }
     public UnknownTile(TileProviderArgs Args):base(Args){}
 
-    public override string GetProviderIdentifier() => ProviderInstance.GetIdentifier();
-    internal static IInstanceProvider<ITile> ProviderInstance = new Provider();
-    private sealed class Provider : IInstanceProvider<ITile>{
-        public ITile ProvideInstance(object Args) =>
-            new UnknownTile((TileProviderArgs)Args);
-    }
+    public override string GetProviderIdentifier() => PrID;
+    private readonly static string PrID;
+    static UnknownTile() => PrID = typeof(
+           UnknownTile).FullName!;
 }

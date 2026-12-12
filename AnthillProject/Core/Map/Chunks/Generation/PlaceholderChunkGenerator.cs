@@ -1,5 +1,3 @@
-using AnthillProject.Core.Providing;
-
 namespace AnthillProject.Core.Map.Chunks.Generation;
 //Does nothing.
 public class PlaceholderChunkGenerator : IChunkGenerator{
@@ -7,10 +5,8 @@ public class PlaceholderChunkGenerator : IChunkGenerator{
         chunk;
     
     public byte[] GetArbitraryData() => [];
-    public string GetProviderIdentifier() => ProviderInstance.GetIdentifier();
-    internal static IInstanceProvider<IChunkGenerator> ProviderInstance = new Provider();
-    private sealed class Provider : IInstanceProvider<IChunkGenerator>{
-        public IChunkGenerator ProvideInstance(object Args) =>
-            new PlaceholderChunkGenerator();
-    }
+    public string GetProviderIdentifier() => PrID;
+    private readonly static string PrID;
+    static PlaceholderChunkGenerator() => PrID = typeof(
+           PlaceholderChunkGenerator).FullName!;
 }

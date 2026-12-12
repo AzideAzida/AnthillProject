@@ -1,9 +1,7 @@
-using AnthillProject.Core;
 using AnthillProject.Core.Map.Chunks;
 using AnthillProject.Core.Map.Chunks.Generation;
 using AnthillProject.Core.Map.Tiles;
 using AnthillProject.Core.Math;
-using AnthillProject.Core.Providing;
 using AnthillProject.TileBehaviours;
 
 namespace AnthillProject.ChunkGenerators;
@@ -28,15 +26,14 @@ public class TestChunkGenerator : IChunkGenerator{
                 
         return chunk;
     }
-    public TestChunkGenerator(int seed = 0) =>
+    public TestChunkGenerator() : this(0){}
+    public TestChunkGenerator(int seed) =>
         Seed = seed;
 
     public byte[] GetArbitraryData() => [];
 
-    public string GetProviderIdentifier() => ProviderInstance.GetIdentifier();
-    internal static IInstanceProvider<IChunkGenerator> ProviderInstance = new Provider();
-    private sealed class Provider : IInstanceProvider<IChunkGenerator>{
-        public IChunkGenerator ProvideInstance(object Args) =>
-            new TestChunkGenerator();
-    }
+    public string GetProviderIdentifier() => PrID;
+    private readonly static string PrID;
+    static TestChunkGenerator() => PrID = typeof(
+           TestChunkGenerator).FullName!;
 }

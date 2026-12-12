@@ -1,7 +1,6 @@
 using SimplexNoise;
 using AnthillProject.Core.Map.Chunks;
 using AnthillProject.Core.Map.Chunks.Generation;
-using AnthillProject.Core.Providing;
 using AnthillProject.Core.Math;
 using AnthillProject.TileBehaviours;
 using AnthillProject.Core.Map.Tiles;
@@ -30,10 +29,8 @@ public class SimplexChunkGenerator : IChunkGenerator{
     }
 
     public byte[] GetArbitraryData() => [];
-    public string GetProviderIdentifier() => ProviderInstance.GetIdentifier();
-    internal static IInstanceProvider<IChunkGenerator> ProviderInstance = new Provider();
-    private sealed class Provider : IInstanceProvider<IChunkGenerator>{
-        public IChunkGenerator ProvideInstance(object Args) =>
-            new SimplexChunkGenerator();
-    }
+    public string GetProviderIdentifier() => PrID;
+    private readonly static string PrID;
+    static SimplexChunkGenerator() => PrID = typeof(
+           SimplexChunkGenerator).FullName!;
 }

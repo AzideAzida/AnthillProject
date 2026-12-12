@@ -20,10 +20,8 @@ public class UnknownEntity : Entity{
         base.Init();
     }
 
-    public override string GetProviderIdentifier() => ProviderInstance.GetIdentifier();
-    internal static IInstanceProvider<IEntity> ProviderInstance = new Provider();
-    private sealed class Provider : IInstanceProvider<IEntity>{
-        public IEntity ProvideInstance(object Args) =>
-            new UnknownEntity((EntityProviderArgs)Args);
-    }
+    public override string GetProviderIdentifier() => PrID;
+    private readonly static string PrID;
+    static UnknownEntity() => PrID = typeof(
+           UnknownEntity).FullName!;
 }

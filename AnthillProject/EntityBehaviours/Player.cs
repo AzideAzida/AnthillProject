@@ -11,6 +11,7 @@ namespace AnthillProject.EntityBehaviours;
 public sealed class Player : Entity, IDisposable{
     private readonly static List<Player> Players;
     static Player(){
+        PrID = typeof(Player).FullName!;
         Players = new List<Player>();
         var client = Program.Instance.Client;
         
@@ -86,10 +87,6 @@ public sealed class Player : Entity, IDisposable{
             Players.Remove(this);
     }
 
-    public override string GetProviderIdentifier() => ProviderInstance.GetIdentifier();
-    internal static IInstanceProvider<IEntity> ProviderInstance = new Provider();
-    private sealed class Provider : IInstanceProvider<IEntity>{
-        public IEntity ProvideInstance(object Args) =>
-            new UnknownEntity((EntityProviderArgs)Args);
-    }
+    public override string GetProviderIdentifier() => PrID;
+    private readonly static string PrID;
 }

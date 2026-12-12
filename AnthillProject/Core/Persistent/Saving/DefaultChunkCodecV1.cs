@@ -231,12 +231,9 @@ public class DefaultChunkCodecV1 : IChunkCodec{
     }
     public byte[] GetArbitraryData() => [];
 
-    public string GetProviderIdentifier() => ProviderInstance.GetIdentifier();
-    internal static IInstanceProvider<IChunkCodec> ProviderInstance = new Provider();
-
     //When this codec becomes obsolete (And it will, it's just a matter of time) please remember to implement GetIdentifier to the same as here, irregardless of the type's full name.
-    private sealed class Provider : IInstanceProvider<IChunkCodec>{
-        public IChunkCodec ProvideInstance(object Args) =>
-            new DefaultChunkCodecV1();
-    }
+    public string GetProviderIdentifier() => PrID;
+    private readonly static string PrID;
+    static DefaultChunkCodecV1() => PrID = typeof(
+           DefaultChunkCodecV1).FullName!;
 }
