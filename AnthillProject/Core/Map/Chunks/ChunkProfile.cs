@@ -12,7 +12,7 @@ using AnthillProject.Core.Providing;
 namespace AnthillProject.Core.Map.Chunks;
 
 public readonly struct ChunkProfile : IChunk{
-    [ExemptFromDynamicLoading]
+    [ExemptFromDynamicProviderCreation]
     private class DummyEntity : Entity{
         private readonly IEntity Source;
         public override Vector2 GetSize() => 

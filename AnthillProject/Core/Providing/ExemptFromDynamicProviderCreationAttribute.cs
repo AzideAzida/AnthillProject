@@ -4,4 +4,4 @@ namespace AnthillProject.Core.Providing;
 
 //Any class or struct with this attribute will be ignored by ProviderUtilities.DynamicallyLoadAllProvidersOfTypeInAssembly.
 //And if used with ProviderUtilities.DynamicallyCreateProvider it will throw a ProvidableExemptFromDynamicProvidableCreationException
-public sealed class ExemptFromDynamicLoadingAttribute : Attribute;
+public sealed class ExemptFromDynamicProviderCreationAttribute : Attribute;

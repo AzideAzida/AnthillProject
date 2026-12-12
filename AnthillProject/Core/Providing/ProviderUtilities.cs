@@ -3,7 +3,7 @@ using System.Reflection;
 
 namespace AnthillProject.Core.Providing;
 public static class ProviderUtilities{
-    public readonly static Type ExemptFromDynamicProviderLoadingAttributeType = typeof(ExemptFromDynamicLoadingAttribute);
+    public readonly static Type ExemptFromDynamicProviderLoadingAttributeType = typeof(ExemptFromDynamicProviderCreationAttribute);
 
     //TBase should be the base type (such as ITile)
     //TArgs should be the instance provider args that other providables of the same base type use on their constructors.
