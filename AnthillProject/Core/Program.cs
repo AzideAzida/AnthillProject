@@ -13,6 +13,7 @@ using AnthillProject.Core.Map.Chunks.Generation;
 using AnthillProject.Core.Persistent;
 using AnthillProject.Core.Map.Chunks;
 using AnthillProject.Core.Utilities;
+using AnthillProject.Core.Items;
 
 namespace AnthillProject.Core;
 public sealed class Program{
@@ -45,6 +46,7 @@ public sealed class Program{
         ProviderUtilities.DynamicallyLoadAllProvidersOfTypeInAssembly<IEntity           , EntityProviderArgs    >(ReflectionUtils.AnthillProjectAssembly);
         ProviderUtilities.DynamicallyLoadAllProvidersOfTypeInAssembly<IChunkCodec       , ChunkCodecProviderArgs>(ReflectionUtils.AnthillProjectAssembly);
         ProviderUtilities.DynamicallyLoadAllProvidersOfTypeInAssembly<IChunkGenerator   , ChunkCodecProviderArgs>(ReflectionUtils.AnthillProjectAssembly);
+        ProviderUtilities.DynamicallyLoadAllProvidersOfTypeInAssembly<IItem             , ItemProviderArgs      >(ReflectionUtils.AnthillProjectAssembly);
 
         PersistentDataManager = new DefaultPersistentDataManager();
         SaveManager = new DefaultDiskSaveManager(PersistentDataManager);

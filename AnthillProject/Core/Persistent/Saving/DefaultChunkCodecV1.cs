@@ -1,3 +1,5 @@
+//This fucking file is like an endless nightmare.
+
 using AnthillProject.Core.Map.Chunks;
 using AnthillProject.Core.Providing;
 using AnthillProject.Core.Math;
@@ -7,6 +9,8 @@ using AnthillProject.Core.Entities;
 using static AnthillProject.Core.Utilities.BinaryUtils;
 using System.Text;
 using System.Numerics;
+using AnthillProject.Core.Items;
+using AnthillProject.Core.Items.Containers;
 
 namespace AnthillProject.Core.Persistent.Saving;
 
@@ -15,6 +19,7 @@ public class DefaultChunkCodecV1 : IChunkCodec{
         int GetIntAtPosition(int i) => IntFromBytesBE([bytes[i], bytes[i + 1], bytes[i + 2], bytes[i + 3]]);
         ushort GetUShortAtPosition(int i) => UShortFromBytesBE([bytes[i], bytes[i + 1]]);
         float GetFloatAtPosition(int i) => FloatFromBytesBE([bytes[i], bytes[i + 1]]);
+        long GetLongAtPosition(int i) => LongFromBytesBE([bytes[i], bytes[i + 1]]);
         Vector2 GetVector2AtPosition(int i) => new Vector2(GetFloatAtPosition(i), GetFloatAtPosition(i + 4));
 
         int pos = 8;
@@ -67,20 +72,22 @@ public class DefaultChunkCodecV1 : IChunkCodec{
             for(int x = 0; x < ChunkSizeX; x++)
                 for(int y = 0; y < ChunkSizeY; y++){
                     //Console.WriteLine(count);
-#pragma warning disable CS8601 // Possible null reference assignment.
-                    matrix[x, y] = Decompressed[count];
-#pragma warning restore CS8601 // Possible null reference assignment.
+                    matrix[x, y] = Decompressed[count]!;
                     count++;
                 }
             return matrix;
         }
-        var TileProviderPallete = new List<IInstanceProvider<ITile>>();
-        foreach(var i in GetPallete())
-            TileProviderPallete.Add(Program.Instance.InstanceProviderManager.GetInstanceProvider<ITile>(Encoding.ASCII.GetString(i)));
+        List<IInstanceProvider<T>> GetInstanceProviderPallete<T>() where T : IProvidable{
+            var ProviderPallete = new List<IInstanceProvider<T>>();
+            foreach(var i in GetPallete())
+                ProviderPallete.Add(Program.Instance.InstanceProviderManager.GetInstanceProvider<T>(Encoding.ASCII.GetString(i)));
+            return ProviderPallete;
+        }
 
-        var EntityProviderPallete = new List<IInstanceProvider<IEntity>>();
-        foreach(var i in GetPallete())
-            EntityProviderPallete.Add(Program.Instance.InstanceProviderManager.GetInstanceProvider<IEntity>(Encoding.ASCII.GetString(i)));
+        var TileProviderPallete = GetInstanceProviderPallete<ITile>();
+        var EntityProviderPallete = GetInstanceProviderPallete<IEntity>();
+        var ItemProviderPallete = GetInstanceProviderPallete<IItem>();
+        var ContainerProviderPallete = GetInstanceProviderPallete<IItemContainer>();
 
         var DataPallete = GetPallete();
 
@@ -97,22 +104,65 @@ public class DefaultChunkCodecV1 : IChunkCodec{
         var EntityRegionSize = GetIntAtPosition(pos);
         pos += 4;
         while(pos < EntityRegionSize){
+            //Entity information.
             var entitypos = GetVector2AtPosition(pos);
             pos += 8;
 
             var vel = GetVector2AtPosition(pos);
             pos += 8;
 
-            var prov = EntityProviderPallete[GetUShortAtPosition(pos)];
+            var eprov = EntityProviderPallete[GetUShortAtPosition(pos)];
             pos += 2;
 
-            chunk.SummonEntity(prov.ProvideInstance(new EntityProviderArgs(
+            var edata = DataPallete[GetUShortAtPosition(pos)];
+            pos += 2;
+
+            //Container information.
+            var cprov = ContainerProviderPallete[GetUShortAtPosition(pos)];
+            pos += 2;
+
+            var cdata = DataPallete[GetUShortAtPosition(pos)];
+            pos += 2;
+            const int ItemEntrySize = 10;
+            IEnumerator<long> ItemEntriesEnumerator(){
+                //Item region length.
+                var regionEnd = GetIntAtPosition(pos) * ItemEntrySize + pos + 4;
+                pos += 4;
+                while(pos < regionEnd){
+                    var len = GetUShortAtPosition(pos);
+                    pos += 2;
+
+                    var val = GetLongAtPosition(pos);
+                    pos += 8;
+
+                    for(int i = 0; i < len; i++)
+                        yield return val;
+                }
+            }
+
+            
+            var ItemsEncoded = new CompressedList<long>(ItemEntriesEnumerator()).Decompress();
+            var Items = new IItem[ItemsEncoded.Count];
+            for(int i = 0; i < Items.Length; i++){
+                var ibytes = GetBytesBE(ItemsEncoded[i]);
+
+                Items[i] = ItemProviderPallete[UShortFromBytesBE([ibytes[0], ibytes[1]])].ProvideInstance(new ItemProviderArgs(
+                    IntFromBytesBE([ibytes[4], ibytes[5], ibytes[6], ibytes[7]]),
+                    DataPallete[UShortFromBytesBE([ibytes[2], ibytes[3]])]
+                ));
+                
+                pos += ItemEntrySize;
+            }
+
+            chunk.SummonEntity(eprov.ProvideInstance(new EntityProviderArgs(
                 entitypos,
                 vel,
-                DataPallete[GetUShortAtPosition(pos)]
+                edata,
+                cprov.ProvideInstance(new ItemContainerProviderArgs(
+                    Items,
+                    cdata
+                ))
             )));
-
-            pos += 2;
         }
 
         return chunk;
@@ -137,6 +187,8 @@ public class DefaultChunkCodecV1 : IChunkCodec{
 
         var TileProviderPallete = new Dictionary<string, ushort>();
         var EntityProviderPallete = new Dictionary<string, ushort>();
+        var ContainerProviderPallete = new Dictionary<string, ushort>();
+        var ItemProviderPallete = new Dictionary<string, ushort>();
         
         var DataPallete = new Dictionary<byte[], ushort>();
 
@@ -144,49 +196,77 @@ public class DefaultChunkCodecV1 : IChunkCodec{
         var TileArbitraryDatas = new List<byte[]>();
 
         DataPallete.Add([], 0);
+
+        void RegisterProvidable(Dictionary<string, ushort> dict, IProvidable providable){
+            var data = providable.GetArbitraryData();
+            var id = providable.GetProviderIdentifier();
+            if(!dict.ContainsKey(id))
+                dict.Add(id, (ushort)dict.Count);
+            if(!DataPallete.ContainsKey(data))
+                DataPallete.Add(data, (ushort)DataPallete.Count);
+        }
+
+        void WriteProviderPallete(Dictionary<string, ushort> dict){
+            foreach(var i in dict){
+                var idEncoded = Encoding.ASCII.GetBytes(i.Key);
+                temp1.AddRange(GetBytesBE((ushort)idEncoded.Length));
+                temp1.AddRange(idEncoded);
+            }
+            ProcessTemp(temp1);
+        }
+
+        void CompressAndWriteAsPalleteEntryFromStrings(List<string> data){
+            foreach(var i in new CompressedList<string>(data).GetEntries()){
+                if(i.Val == null) continue;
+                temp1.AddRange(GetBytesBE((ushort)i.Size));
+                temp1.AddRange(GetBytesBE(TileProviderPallete[i.Val]));
+            }
+            ProcessTemp(temp1);
+        }
+
+        void CompressAndWriteAsPalleteEntryFromArrays(List<byte[]> data){
+            foreach(var i in new CompressedList<byte[]>(TileArbitraryDatas).GetEntries()){
+                if(i.Val == null) continue;
+                temp1.AddRange(GetBytesBE((ushort)i.Size));
+                temp1.AddRange(GetBytesBE(DataPallete[i.Val]));
+            }
+            ProcessTemp(temp1);
+        }
+
         //Creating the provider pallete and arbitrary data pallete for tiles, as well as all data associated with tiles.
         for(int x = 0; x < ChunkSizeX; x++)
             for(int y = 0; y < ChunkSizeY; y++){
                 var tile = chunk.GetTile(new Coordinates(x, y));
-                var data = tile.GetArbitraryData();
-                var id = tile.GetProviderIdentifier();
-                TileProviders.Add(id);
-                TileArbitraryDatas.Add(data);
-                if(!TileProviderPallete.ContainsKey(id))
-                    TileProviderPallete.Add(id, (ushort)TileProviderPallete.Count);
-                if(!DataPallete.ContainsKey(data))
-                    DataPallete.Add(data, (ushort)DataPallete.Count);
-                
+                TileProviders.Add(tile.GetProviderIdentifier());
+                TileArbitraryDatas.Add(tile.GetArbitraryData());
+                RegisterProvidable(TileProviderPallete, tile);
             }
         
 
         var entities = chunk.LoadedEntities;
 
-        //Adding to the provider pallete and arbitrary data pallete for entities.
+        //Adding to the provider pallete and arbitrary data pallete for entities,
+        //as well as their inventories.
         foreach(var i in entities){
             var data = i.GetArbitraryData();
             var id = i.GetProviderIdentifier();
-            if(!EntityProviderPallete.ContainsKey(id))
-                EntityProviderPallete.Add(id, (ushort)EntityProviderPallete.Count);
-            if(!DataPallete.ContainsKey(data))
-                DataPallete.Add(data, (ushort)DataPallete.Count);
+            RegisterProvidable(EntityProviderPallete, i);
+    
+            var inventory = i.Inventory;
+            if(inventory == null)
+                continue;
+
+            RegisterProvidable(ContainerProviderPallete, inventory);
+            
+            foreach(var item in inventory.Items)
+                RegisterProvidable(ItemProviderPallete, item);
+            
         }
 
-        //Writing the tile provider pallete.
-        foreach(var i in TileProviderPallete){
-            var idEncoded = Encoding.ASCII.GetBytes(i.Key);
-            temp1.AddRange(GetBytesBE((ushort)idEncoded.Length));
-            temp1.AddRange(idEncoded);
-        }
-        ProcessTemp(temp1);
-
-        //Writing the entity provider pallete.
-        foreach(var i in EntityProviderPallete){
-            var idEncoded = Encoding.ASCII.GetBytes(i.Key);
-            temp1.AddRange(GetBytesBE((ushort)idEncoded.Length));
-            temp1.AddRange(idEncoded);
-        }
-        ProcessTemp(temp1);
+        WriteProviderPallete(     TileProviderPallete);
+        WriteProviderPallete(   EntityProviderPallete);
+        WriteProviderPallete(     ItemProviderPallete);
+        WriteProviderPallete(ContainerProviderPallete);
 
         //Writing the arbitrary data pallete.
         foreach(var i in DataPallete){
@@ -195,23 +275,10 @@ public class DefaultChunkCodecV1 : IChunkCodec{
         }
         ProcessTemp(temp1);
 
-        //Compressing and writing tile providers as pallete entries.
-        foreach(var i in new CompressedList<string>(TileProviders).GetEntries()){
-            if(i.Val == null) continue;
-            temp1.AddRange(GetBytesBE((ushort)i.Size));
-            temp1.AddRange(GetBytesBE(TileProviderPallete[i.Val]));
-        }
-        ProcessTemp(temp1);
+        CompressAndWriteAsPalleteEntryFromStrings(TileProviders);
+        CompressAndWriteAsPalleteEntryFromArrays(TileArbitraryDatas);
 
-        //Compressing and writing arbitrary tile data as pallete entries.
-        foreach(var i in new CompressedList<byte[]>(TileArbitraryDatas).GetEntries()){
-            if(i.Val == null) continue;
-            temp1.AddRange(GetBytesBE((ushort)i.Size));
-            temp1.AddRange(GetBytesBE(DataPallete[i.Val]));
-        }
-        ProcessTemp(temp1);
-
-        //Writing all entities.
+        //Writing all entities, as well as their inventories.
         foreach(var i in entities){
             //Position.
             temp1.AddRange(GetBytesBE(i.Position.X));
@@ -224,6 +291,28 @@ public class DefaultChunkCodecV1 : IChunkCodec{
             //Provider and arbitrary data. Both are pallete entries.
             temp1.AddRange(GetBytesBE(EntityProviderPallete[i.GetProviderIdentifier()]));
             temp1.AddRange(GetBytesBE(DataPallete[i.GetArbitraryData()]));
+
+            //Inventory.
+            var inventory = i.Inventory;
+            if(inventory != null){
+                temp1.AddRange(GetBytesBE(ContainerProviderPallete[inventory.GetProviderIdentifier()]));
+                temp1.AddRange(GetBytesBE(DataPallete[inventory.GetArbitraryData()]));
+                IEnumerator<long> ItemEnumerator(){
+                    foreach(var item in inventory.Items)
+                        yield return LongFromBytesBE([
+                            ..GetBytesBE(ItemProviderPallete[item.GetProviderIdentifier()]),
+                            ..GetBytesBE(DataPallete[item.GetArbitraryData()]),
+                            ..GetBytesBE(item.Amount)
+                        ]);
+                }
+
+                var items = new CompressedList<long>(ItemEnumerator());
+                temp1.AddRange(GetBytesBE(items.Count));
+                foreach(var entry in items){
+                    temp1.AddRange(GetBytesBE((ushort)entry.Size));
+                    temp1.AddRange(GetBytesBE(entry.Val));
+                }
+            }
         }
         ProcessTemp(temp1);
         
@@ -231,7 +320,7 @@ public class DefaultChunkCodecV1 : IChunkCodec{
     }
     public byte[] GetArbitraryData() => [];
 
-    //When this codec becomes obsolete (And it will, it's just a matter of time) please remember to implement GetIdentifier to the same as here, irregardless of the type's full name.
+    //When this codec becomes obsolete (And it will, it's just a matter of time) please remember to implement GetProviderIdentifier to the same as here, irregardless of the type's full name.
     public string GetProviderIdentifier() => PrID;
     private readonly static string PrID;
     static DefaultChunkCodecV1() => PrID = typeof(

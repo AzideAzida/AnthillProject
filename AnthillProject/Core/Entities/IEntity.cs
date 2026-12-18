@@ -2,6 +2,7 @@ using System.Numerics;
 using AnthillProject.Core.Map.Chunks;
 using AnthillProject.Core.Interfaces;
 using AnthillProject.Core.Providing;
+using AnthillProject.Core.Items.Containers;
 
 namespace AnthillProject.Core.Entities;
 public interface IEntity : IProvidable, ISimulable, IInitializable, ITextured{
@@ -16,4 +17,6 @@ public interface IEntity : IProvidable, ISimulable, IInitializable, ITextured{
 
     //You should make sure that the entity is loaded in the current chunk, whatever it may be.
     IChunk? CurrentChunk{get; set;}
+
+    IItemContainer Inventory{get;}
 }

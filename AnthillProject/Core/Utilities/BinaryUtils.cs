@@ -6,6 +6,11 @@ public static class BinaryUtils{
         //Console.WriteLine(BitConverter.ToInt32(bytes, 0));
         return BitConverter.ToInt32(bytes, 0);
     }
+    public static long LongFromBytesBE(byte[] bytes){
+        if(BitConverter.IsLittleEndian)
+            Array.Reverse(bytes);
+        return BitConverter.ToInt64(bytes, 0);
+    }
     public static ushort UShortFromBytesBE(byte[] bytes){
         if(BitConverter.IsLittleEndian)
             Array.Reverse(bytes);
@@ -31,6 +36,12 @@ public static class BinaryUtils{
         return bytes;
     }
     public static byte[] GetBytesBE(float i){
+        byte[] bytes = BitConverter.GetBytes(i);
+        if(BitConverter.IsLittleEndian)
+            Array.Reverse(bytes);
+        return bytes;
+    }
+    public static byte[] GetBytesBE(long i){
         byte[] bytes = BitConverter.GetBytes(i);
         if(BitConverter.IsLittleEndian)
             Array.Reverse(bytes);

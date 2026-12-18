@@ -27,7 +27,13 @@ public static class MiscUtils{
         }
         return false;
     }
-    
+
+    //This will reset the input enumerator and it will not dispose it.
+    public static IEnumerator<T> CloneEnumerator<T>(IEnumerator<T> input){
+        while(input.MoveNext())
+            yield return input.Current;
+        input.Reset();
+    }
     internal static void TestSpeed(){
         //var image = SkiaSharp.Image.FromFile(@"");
         //Console.WriteLine(GetMilliseconds());

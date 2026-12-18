@@ -2,6 +2,7 @@ using System.Numerics;
 using SkiaSharp;
 using AnthillProject.Core.Map.Chunks;
 using AnthillProject.Core.Utilities;
+using AnthillProject.Core.Items.Containers;
 
 namespace AnthillProject.Core.Entities;
 
@@ -44,16 +45,21 @@ public abstract class Entity : IEntity{
     public virtual SKBitmap GetTexture() => GraphicUtils.ArgbBitmap1x1(255, 0, 255);
     public abstract Vector2 GetSize();
     public abstract string GetProviderIdentifier();
-    public Entity(){}
+    public Entity(){
+        Inventory = new ItemContainer(15);
+    }
     public Entity(EntityProviderArgs i){
         Position = i.Position;
         Velocity = i.Velocity;
+        Inventory = i.Inventory;
     }
     //1 unit in the position is 1 tile.
     public Vector2 Position{get; set;}
 
     //Velocity is in tiles per tick. Velocity is halved every tick to simulate friction.
     public Vector2 Velocity{get; set;}
+
+    public IItemContainer Inventory{get;}
 
     //Arbitrary data that can return anything.
     //After the entity gets saved, this will get saved too and will be provided in the constructor in the EntityProviderArgs after the entity gets loaded again.

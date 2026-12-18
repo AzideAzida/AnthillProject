@@ -1,0 +1,37 @@
+using System.Numerics;
+using AnthillProject.Core.Entities;
+using AnthillProject.Core.Items.Containers;
+using AnthillProject.Core.Map.Chunks;
+using SkiaSharp;
+
+namespace AnthillProject.Core.Items;
+
+public sealed class DroppedItem : IEntity{
+    public IItemContainer Inventory{get;}
+    public Vector2 Position{get; set;}
+    public Vector2 Velocity{get => Vector2.Zero; set{}}
+    public IChunk? CurrentChunk{get; set;}
+    public byte[] GetArbitraryData() => [];
+    public Vector2 GetSize() =>
+        new Vector2(0.1f);
+
+    public SKBitmap GetTexture() => Inventory.GetItem(0).GetTexture();
+
+    public void Init(){}
+
+    public void Simulate(){}
+
+    public DroppedItem() : this(new EmptyItem()){}
+    public DroppedItem(EntityProviderArgs args){
+        Position = args.Position;
+        Inventory = args.Inventory;
+    }
+    public DroppedItem(IItem item){
+        Inventory = new SingleItemContainer(item);
+    }
+
+    public string GetProviderIdentifier() => PrID;
+    private readonly static string PrID;
+    static DroppedItem() => PrID = typeof(
+           DroppedItem).FullName!;
+}

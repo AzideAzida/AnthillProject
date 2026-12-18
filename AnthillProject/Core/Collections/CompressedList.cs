@@ -10,6 +10,7 @@ public sealed class CompressedList<T> : IList<CompressedList<T>.Entry>{
             Size = size;
         }
     }
+    public Func<T?, T?, bool>? CustomComparator;
     private readonly List<Entry> Entries;
 
     public int Count =>
@@ -23,10 +24,13 @@ public sealed class CompressedList<T> : IList<CompressedList<T>.Entry>{
         set => Entries[index] = value;
     }
 
-    private static bool ValsEqual(T? i1, T? i2){
-        if(i1 is null)
-            return i2 is null;
-        return i1.Equals(i2);
+    private bool ValsEqual(T? i1, T? i2){
+        if(CustomComparator == null){
+            if(i1 is null)
+                return i2 is null;
+            return i1.Equals(i2);
+        }
+        return CustomComparator(i1, i2);
     }
     public Entry[] GetEntries() =>
         Entries.ToArray();
