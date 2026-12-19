@@ -13,8 +13,8 @@ public class DefaultPersistentDataManager : IPersistentDataManager{
     public void CreateDirectory(string path) =>
         Directory.CreateDirectory(GetFullPath(path));
 
-    public void DeleteDirectory(string path) =>
-        Directory.Delete(GetFullPath(path));
+    public void DeleteDirectory(string path, bool recursive) =>
+        Directory.Delete(GetFullPath(path), recursive);
 
     public void DeleteFile(string path) =>
         File.Delete(GetFullPath(path));

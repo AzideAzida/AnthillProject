@@ -13,7 +13,7 @@ public interface IPersistentDataManager{
     bool FileExists(string path);
 
     void CreateDirectory(string path);
-    void DeleteDirectory(string path);
+    void DeleteDirectory(string path, bool recursive);
     bool DirectoryExists(string path);
 
     IEnumerable<string> EnumerateDirectories(string path);
