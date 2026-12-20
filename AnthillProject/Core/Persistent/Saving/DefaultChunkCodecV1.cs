@@ -80,7 +80,7 @@ public class DefaultChunkCodecV1 : IChunkCodec{
         List<IInstanceProvider<T>> GetInstanceProviderPallete<T>() where T : IProvidable{
             var ProviderPallete = new List<IInstanceProvider<T>>();
             foreach(var i in GetPallete())
-                ProviderPallete.Add(Program.Instance.InstanceProviderManager.GetInstanceProvider<T>(Encoding.ASCII.GetString(i)));
+                ProviderPallete.Add(Game.InstanceProviderManager.GetInstanceProvider<T>(Encoding.ASCII.GetString(i)));
             return ProviderPallete;
         }
 

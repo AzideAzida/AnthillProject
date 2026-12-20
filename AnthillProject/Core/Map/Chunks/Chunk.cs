@@ -18,7 +18,7 @@ public class Chunk : TiledObject<ITile>, IChunk{
     public Chunk(int sx, int sy) : base(sx, sy){
         foreach(var i in GetAllCoordinates())
             this[i].Parent = this;
-        Parent = Program.Instance.Server;
+        Parent = Game.Server;
     }
 
     public override void Simulate(){

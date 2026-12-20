@@ -65,7 +65,7 @@ public class DefaultDiskSaveManager : ISaveManager{
         var Dir = GetChunkDir(save, coordinates);
 
         var chunk =
-            Program.Instance.InstanceProviderManager.ProvideInstance<IChunkCodec>(
+            Game.InstanceProviderManager.ProvideInstance<IChunkCodec>(
                 PersistentDataManager.ReadFileAsString($"{Dir}/c.txt"), new DummyInstanceProviderArgs()
             ).Decode(
                 PersistentDataManager.ReadFileAsBytes($"{Dir}/.bin")
@@ -111,7 +111,7 @@ public class DefaultDiskSaveManager : ISaveManager{
         
 
         var server = new SingleplayerLocalServer(save, this,
-            Program.Instance.InstanceProviderManager.ProvideInstance<IChunkGenerator>(
+            Game.InstanceProviderManager.ProvideInstance<IChunkGenerator>(
                 Encoding.ASCII.GetString(generator.ToArray()),
                 new DummyInstanceProviderArgs()
             )

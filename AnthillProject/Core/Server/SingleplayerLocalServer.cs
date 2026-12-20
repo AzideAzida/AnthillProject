@@ -49,7 +49,7 @@ public class SingleplayerLocalServer : IServer{
     public async void Init(){
         Console.WriteLine("Server Init() has been called.");
 
-        Program.Instance.CurrentEntity = new Player(new EntityProviderArgs()){Velocity = new Vector2(2), Position = new Vector2(1)};
+        Game.CurrentEntity = new Player(new EntityProviderArgs()){Velocity = new Vector2(2), Position = new Vector2(1)};
 
         var CurrentChunk = LoadChunk(new Coordinates(0, 0));
 
@@ -59,7 +59,7 @@ public class SingleplayerLocalServer : IServer{
 
         //Summoning the player entity.
         CurrentChunk.SummonEntity(
-            Program.Instance.CurrentEntity
+            Game.CurrentEntity
         );
         
         Console.WriteLine("Starting update loop.");
@@ -69,7 +69,7 @@ public class SingleplayerLocalServer : IServer{
         var ShouldSaveAndExit = false;
 
         //Make it so when the client closes the server stops executing and the thread stops.
-        Program.Instance.Client.OnExit += () => ShouldSaveAndExit = true;
+        Game.Client.OnExit += () => ShouldSaveAndExit = true;
 
         while(ContinueExecuting){
             long NextTick = GetMilliseconds() + MillisecondTickInterval;

@@ -50,7 +50,7 @@ public static class ProviderUtilities{
         var typebase = typeof(TBase);
         foreach(var i in assembly.GetTypes().Where((type) => !type.IsAbstract && !type.IsInterface && typebase.IsAssignableFrom(type))){
             if(Attribute.GetCustomAttribute(i, ExemptFromDynamicProviderLoadingAttributeType) == null)
-                Program.Instance.InstanceProviderManager.RegisterInstanceProvider<TBase>(DynamicallyCreateProvider<TBase, TArgs>(i));
+                Game.InstanceProviderManager.RegisterInstanceProvider<TBase>(DynamicallyCreateProvider<TBase, TArgs>(i));
         }
     }
 }

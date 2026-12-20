@@ -36,8 +36,8 @@ public class SilkDotNetLocalClient : IClient{
                 Canvas.DrawBitmap(img, x, y, SKSamplingOptions.Default);
             }
 
-            float RelativizeX() => MathF.Floor(MathUtils.GetDecimals(Program.Instance.CurrentEntity.Position.X) * GetTileTextureWidth () /*- (WinSize.X / 2)*/);
-            float RelativizeY() => MathF.Floor(MathUtils.GetDecimals(Program.Instance.CurrentEntity.Position.Y) * GetTileTextureHeight() /*- (WinSize.Y / 2)*/);
+            float RelativizeX() => MathF.Floor(MathUtils.GetDecimals(Game.CurrentEntity.Position.X) * GetTileTextureWidth () /*- (WinSize.X / 2)*/);
+            float RelativizeY() => MathF.Floor(MathUtils.GetDecimals(Game.CurrentEntity.Position.Y) * GetTileTextureHeight() /*- (WinSize.Y / 2)*/);
 
             Canvas.Clear(SKColors.Aqua);
 
@@ -125,8 +125,8 @@ public class SilkDotNetLocalClient : IClient{
 
         public void Init(){
             Thread.Sleep(1000);
-            Program.Instance.Server.OnServerTickFinish += () => {
-                Profile = new ChunkProfile(Program.Instance.CurrentEntity, GetImageWidthInTiles(), GetImageHeightInTiles());
+            Game.Server.OnServerTickFinish += () => {
+                Profile = new ChunkProfile(Game.CurrentEntity, GetImageWidthInTiles(), GetImageHeightInTiles());
             };
             //Based of off https://raw.githubusercontent.com/dotnet/Silk.NET/main/src/Lab/Experiments/SilkBackedSkiaRendering/Program.cs
             var options = WindowOptions.Default;
@@ -195,7 +195,7 @@ public class SilkDotNetLocalClient : IClient{
 
             //The following code is to make sure that the server thread stops before this one does.
             var ServerIsntFinished = true;
-            Program.Instance.Server.OnServerFinish += () =>
+            Game.Server.OnServerFinish += () =>
                 ServerIsntFinished = false;
             while(ServerIsntFinished);
         }

@@ -25,7 +25,7 @@ public class SingleItemContainer : IItemContainer{
             return 0;
 
         if(Item.IsEmpty()){
-            Item = Program.Instance.InstanceProviderManager.ProvideInstance<IItem>(
+            Item = Game.InstanceProviderManager.ProvideInstance<IItem>(
                 input.GetProviderIdentifier(),
                 new ItemProviderArgs(
                     int.Clamp(input.Amount, 0, input.MaxStackSize),

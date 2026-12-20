@@ -25,7 +25,7 @@ public class ItemContainer : IItemContainer{
                 return 0;
         }
 
-        var provider = Program.Instance.InstanceProviderManager.GetInstanceProvider<IItem>(input.GetProviderIdentifier());
+        var provider = Game.InstanceProviderManager.GetInstanceProvider<IItem>(input.GetProviderIdentifier());
         //Adding item to all empty slots in the container.
         //There exist 2 separate loops so that items of the same kind get priority over empty ones.
         for(int i = 0; i < input.MaxStackSize; i++){

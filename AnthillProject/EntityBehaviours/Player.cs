@@ -13,7 +13,7 @@ public sealed class Player : Entity, IDisposable{
     static Player(){
         PrID = typeof(Player).FullName!;
         Players = new List<Player>();
-        var client = Program.Instance.Client;
+        var client = Game.Client;
         
         client.OnKeyboardKeyDown += (keyboard, key) => {
             foreach(var i in Players){
