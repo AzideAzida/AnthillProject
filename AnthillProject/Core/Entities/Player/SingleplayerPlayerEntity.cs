@@ -1,52 +1,55 @@
-using SkiaSharp;
-using AnthillProject.Core.Math;
 using System.Numerics;
-using AnthillProject.Core.Entities;
-using AnthillProject.Core;
-using AnthillProject.Core.Utilities;
-using AnthillProject.Core.Providing;
+using SkiaSharp;
 using Silk.NET.Input;
+using AnthillProject.Core.Math;
+using AnthillProject.Core.Utilities;
 
-namespace AnthillProject.EntityBehaviours;
-public sealed class Player : Entity, IDisposable{
-    private readonly static List<Player> Players;
-    static Player(){
-        PrID = typeof(Player).FullName!;
-        Players = new List<Player>();
+namespace AnthillProject.Core.Entities.Player;
+public sealed class SingleplayerPlayerEntity : Entity, IPlayer{
+    private readonly static List<WeakReference<SingleplayerPlayerEntity>> Players;
+    static SingleplayerPlayerEntity(){
+        PrID = typeof(SingleplayerPlayerEntity).FullName!;
+        Players = new List<WeakReference<SingleplayerPlayerEntity>>();
         var client = Game.Client;
         
         client.OnKeyboardKeyDown += (keyboard, key) => {
             foreach(var i in Players){
-                float x = i.CurrentSpeed.X;
-                float y = i.CurrentSpeed.Y;
+                if(!i.TryGetTarget(out SingleplayerPlayerEntity? player))
+                    continue;
+
+                float x = player.CurrentSpeed.X;
+                float y = player.CurrentSpeed.Y;
 
                 if(key == Key.D) x =  Speed;
                 if(key == Key.A) x = -Speed;
                 if(key == Key.W) y =  Speed;
                 if(key == Key.S) y = -Speed;
 
-                i.CurrentSpeed = new Vector2(x, y);
+                player.CurrentSpeed = new Vector2(x, y);
             }
         };
 
         client.OnKeyboardKeyUp += (keyboard, key) => {
             foreach(var i in Players){
-                float x = i.CurrentSpeed.X;
-                float y = i.CurrentSpeed.Y;
+                if(!i.TryGetTarget(out SingleplayerPlayerEntity? player))
+                    continue;
+
+                float x = player.CurrentSpeed.X;
+                float y = player.CurrentSpeed.Y;
 
                 if(key == Key.D) x = 0;
                 if(key == Key.A) x = 0;
                 if(key == Key.W) y = 0;
                 if(key == Key.S) y = 0;
 
-                i.CurrentSpeed = new Vector2(x, y);
+                player.CurrentSpeed = new Vector2(x, y);
             }
         };
     }
     public const float Speed = 0.1f;
     private Vector2 CurrentSpeed;
 
-    public Player(EntityProviderArgs i) : base(i){}
+    public SingleplayerPlayerEntity(EntityProviderArgs i) : base(i){}
 
     public override Vector2 GetSize() =>
         new Vector2(0.25f);
@@ -76,15 +79,15 @@ public sealed class Player : Entity, IDisposable{
         Load(-1,-1); Load(0,-1); Load(1,-1);
     }
     public override void Init(){
-        if(!Players.Contains(this))
-            Players.Add(this);
+        Reference = new WeakReference<SingleplayerPlayerEntity>(this);
+        if(!Players.Contains(Reference))
+            Players.Add(Reference);
     }
 
-    //Disposing the player will make it no longer react to client input.
-    public void Dispose(){
-        //For some reason this gets called multiple times when closing the window, but I honestly don't give a shit.
-        if(Players.Contains(this))
-            Players.Remove(this);
+    private WeakReference<SingleplayerPlayerEntity>? Reference;
+    ~SingleplayerPlayerEntity(){
+        if(Reference != null)
+            Players.Remove(Reference);
     }
 
     public override string GetProviderIdentifier() => PrID;

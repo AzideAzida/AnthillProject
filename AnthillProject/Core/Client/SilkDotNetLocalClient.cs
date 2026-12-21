@@ -36,8 +36,8 @@ public class SilkDotNetLocalClient : IClient{
                 Canvas.DrawBitmap(img, x, y, SKSamplingOptions.Default);
             }
 
-            float RelativizeX() => MathF.Floor(MathUtils.GetDecimals(Game.CurrentEntity.Position.X) * GetTileTextureWidth () /*- (WinSize.X / 2)*/);
-            float RelativizeY() => MathF.Floor(MathUtils.GetDecimals(Game.CurrentEntity.Position.Y) * GetTileTextureHeight() /*- (WinSize.Y / 2)*/);
+            float RelativizeX() => MathF.Floor(MathUtils.GetDecimals(Game.Player.Position.X) * GetTileTextureWidth () /*- (WinSize.X / 2)*/);
+            float RelativizeY() => MathF.Floor(MathUtils.GetDecimals(Game.Player.Position.Y) * GetTileTextureHeight() /*- (WinSize.Y / 2)*/);
 
             Canvas.Clear(SKColors.Aqua);
 
@@ -126,7 +126,7 @@ public class SilkDotNetLocalClient : IClient{
         public void Init(){
             Thread.Sleep(1000);
             Game.Server.OnServerTickFinish += () => {
-                Profile = new ChunkProfile(Game.CurrentEntity, GetImageWidthInTiles(), GetImageHeightInTiles());
+                Profile = new ChunkProfile(Game.Player, GetImageWidthInTiles(), GetImageHeightInTiles());
             };
             //Based of off https://raw.githubusercontent.com/dotnet/Silk.NET/main/src/Lab/Experiments/SilkBackedSkiaRendering/Program.cs
             var options = WindowOptions.Default;

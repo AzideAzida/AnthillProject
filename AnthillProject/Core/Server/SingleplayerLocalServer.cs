@@ -5,7 +5,7 @@ using System.Numerics;
 using AnthillProject.Core.Persistent.Saving;
 using static AnthillProject.Core.Utilities.MathUtils;
 using AnthillProject.Core.Map.Chunks.Generation;
-using AnthillProject.EntityBehaviours;
+using AnthillProject.Core.Entities.Player;
 
 namespace AnthillProject.Core.Server;
 
@@ -49,7 +49,7 @@ public class SingleplayerLocalServer : IServer{
     public async void Init(){
         Console.WriteLine("Server Init() has been called.");
 
-        Game.CurrentEntity = new Player(new EntityProviderArgs()){Velocity = new Vector2(2), Position = new Vector2(1)};
+        Game.Player = new SingleplayerPlayerEntity(new EntityProviderArgs()){Velocity = new Vector2(2), Position = new Vector2(1)};
 
         var CurrentChunk = LoadChunk(new Coordinates(0, 0));
 
@@ -59,7 +59,7 @@ public class SingleplayerLocalServer : IServer{
 
         //Summoning the player entity.
         CurrentChunk.SummonEntity(
-            Game.CurrentEntity
+            Game.Player
         );
         
         Console.WriteLine("Starting update loop.");

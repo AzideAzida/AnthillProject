@@ -11,6 +11,8 @@ using AnthillProject.Core.Persistent;
 using AnthillProject.Core.Map.Chunks;
 using AnthillProject.Core.Utilities;
 using AnthillProject.Core.Items;
+using AnthillProject.Core.Entities.Player;
+using AnthillProject.Core.Items.Containers;
 
 namespace AnthillProject.Core;
 public static class Game{
@@ -21,7 +23,7 @@ public static class Game{
     public static IInstanceProviderManager InstanceProviderManager;
     public static IPersistentDataManager PersistentDataManager;
     public static ISaveManager SaveManager;
-    public static IEntity CurrentEntity;
+    public static IPlayer Player;
     static Game(){
 
     }
@@ -39,11 +41,13 @@ public static class Game{
         InstanceProviderManager = new DefaultInstanceProviderManager();
         Client = new SilkDotNetLocalClient();
 
-        ProviderUtilities.DynamicallyLoadAllProvidersOfTypeInAssembly<ITile             , TileProviderArgs      >(ReflectionUtils.AnthillProjectAssembly);
-        ProviderUtilities.DynamicallyLoadAllProvidersOfTypeInAssembly<IEntity           , EntityProviderArgs    >(ReflectionUtils.AnthillProjectAssembly);
-        ProviderUtilities.DynamicallyLoadAllProvidersOfTypeInAssembly<IChunkCodec       , ChunkCodecProviderArgs>(ReflectionUtils.AnthillProjectAssembly);
-        ProviderUtilities.DynamicallyLoadAllProvidersOfTypeInAssembly<IChunkGenerator   , ChunkCodecProviderArgs>(ReflectionUtils.AnthillProjectAssembly);
-        ProviderUtilities.DynamicallyLoadAllProvidersOfTypeInAssembly<IItem             , ItemProviderArgs      >(ReflectionUtils.AnthillProjectAssembly);
+        ProviderUtilities.DynamicallyLoadAllProvidersOfTypeInAssembly<ITile             , TileProviderArgs          >(ReflectionUtils.AnthillProjectAssembly);
+        ProviderUtilities.DynamicallyLoadAllProvidersOfTypeInAssembly<IEntity           , EntityProviderArgs        >(ReflectionUtils.AnthillProjectAssembly);
+        ProviderUtilities.DynamicallyLoadAllProvidersOfTypeInAssembly<IChunkCodec       , ChunkCodecProviderArgs    >(ReflectionUtils.AnthillProjectAssembly);
+        ProviderUtilities.DynamicallyLoadAllProvidersOfTypeInAssembly<IChunkGenerator   , ChunkCodecProviderArgs    >(ReflectionUtils.AnthillProjectAssembly);
+        ProviderUtilities.DynamicallyLoadAllProvidersOfTypeInAssembly<IItem             , ItemProviderArgs          >(ReflectionUtils.AnthillProjectAssembly);
+        ProviderUtilities.DynamicallyLoadAllProvidersOfTypeInAssembly<IItemContainer    , ItemContainerProviderArgs >(ReflectionUtils.AnthillProjectAssembly);
+
 
         PersistentDataManager = new DefaultPersistentDataManager();
         SaveManager = new DefaultDiskSaveManager(PersistentDataManager);
