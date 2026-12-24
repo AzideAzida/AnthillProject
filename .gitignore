@@ -1,6 +1,6 @@
-/AnthillProject/bin
-/AnthillProject/obj
+/Source/*/bin
+/Source/*/obj
 
-/AnthillProject/PersistentData
+/Source/AnthillProject/PersistentData
 
 /Backups
