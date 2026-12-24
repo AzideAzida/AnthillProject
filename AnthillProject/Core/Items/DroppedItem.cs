@@ -1,5 +1,6 @@
 using System.Numerics;
 using AnthillProject.Core.Entities;
+using AnthillProject.Core.Entities.Player;
 using AnthillProject.Core.Items.Containers;
 using AnthillProject.Core.Map.Chunks;
 using SkiaSharp;
@@ -19,7 +20,9 @@ public sealed class DroppedItem : IEntity{
 
     public void Init(){}
 
-    public void Simulate(){}
+    public void Simulate(){
+        UnloadIfEmpty();
+    }
 
     public DroppedItem() : this(new EmptyItem()){}
     public DroppedItem(EntityProviderArgs args){
@@ -31,6 +34,18 @@ public sealed class DroppedItem : IEntity{
     }
 
     public string GetProviderIdentifier() => PrID;
+
+    public void HandleCollision(IEntity other){
+        if(other is not IPlayer)
+            return;
+        var item = Inventory.GetItem(0);
+        item.Amount = other.Inventory.AddItem(item);
+        UnloadIfEmpty();
+    }
+    private void UnloadIfEmpty(){
+        if(CurrentChunk != null && Inventory.GetItem(0).IsEmpty())
+            CurrentChunk.LoadedEntities.Remove(this);
+    }
     private readonly static string PrID;
     static DroppedItem() => PrID = typeof(
            DroppedItem).FullName!;

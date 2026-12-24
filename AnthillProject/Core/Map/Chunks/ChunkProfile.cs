@@ -8,21 +8,51 @@ using AnthillProject.Core.Server;
 using SkiaSharp;
 using AnthillProject.Core.Utilities;
 using AnthillProject.Core.Providing;
+using AnthillProject.Core.Items.Containers;
 
 namespace AnthillProject.Core.Map.Chunks;
 
 public readonly struct ChunkProfile : IChunk{
     [ExemptFromDynamicProviderCreation]
-    private class DummyEntity : Entity{
-        private readonly IEntity Source;
-        public override Vector2 GetSize() => 
+    public sealed class DummyEntity : IEntity{
+        public readonly IEntity Source;
+        private static void Unsopported() =>
+            throw new NotSupportedException("Cannot perform specified operation on DummyEntity! (Has one somehow escaped to the server?)");
+
+        public Vector2 Position{get; set;}
+        public Vector2 Velocity{get => Source.Velocity; set => Source.Velocity = value;}
+        public IChunk? CurrentChunk{
+            get{
+                Unsopported();
+                return null;
+            }
+            set => Unsopported();
+        }
+
+        public IItemContainer Inventory => Source.Inventory;
+
+        public Vector2 GetSize() =>
             Source.GetSize();
 
-        public override SKBitmap GetTexture() =>
+        public SKBitmap GetTexture() =>
             Source.GetTexture();
-        public override string GetProviderIdentifier() =>
-            Source.GetProviderIdentifier();
+        public string GetProviderIdentifier(){
+            Unsopported();
+            return null!;
+        }
+
+        public void HandleCollision(IEntity other) =>
+            Unsopported();
         
+
+        public byte[] GetArbitraryData() => Source.GetArbitraryData();
+
+        public void Simulate() =>
+            Unsopported();
+
+        public void Init() =>
+            Unsopported();
+
         public DummyEntity(IEntity src, Vector2 position){
             Source = src;
             Position = position;
@@ -69,7 +99,7 @@ public readonly struct ChunkProfile : IChunk{
                         MiscUtils.GetPossibleExitChunkRelativeCoordinates(EntityChunk, new Vector2(TileCoordinateX, TileCoordinateY));
                     var CurrentChunk = CurrentServer.GetChunk(ChunkCoordinate);
 
-                    TileCoordinateX = (byte)TileCoordinateX % CurrentChunk.GetSizeX();
+                    TileCoordinateX = (byte)TileCoordinateX % CurrentChunk!.GetSizeX();
                     TileCoordinateY = (byte)TileCoordinateY % CurrentChunk.GetSizeY();
                     //Console.WriteLine($"{TileCoordinateX} {TileCoordinateY}");
 

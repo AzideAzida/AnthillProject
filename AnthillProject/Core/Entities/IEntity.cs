@@ -19,4 +19,8 @@ public interface IEntity : IProvidable, ISimulable, IInitializable, ITextured{
     IChunk? CurrentChunk{get; set;}
 
     IItemContainer Inventory{get;}
+
+    //This gets called when collisioning with another entity by that other entity.
+    //It should only change this entity, and not the one it collides with.
+    void HandleCollision(IEntity other);
 }

@@ -64,8 +64,8 @@ public interface IServer : IInitializable{
     //This is similar to an ISaveManager's GetChunkFromSave.
     //It should not however pull it directly from an ISaveManager, as it may pull it from disk which will be   s l o w.
     //It should instead pull it from the cache that LoadChunk should create.
-    //If the chunk that the coordinates point to isn't loaded, you can load and return it, pull it directly from your saving system or throw an exception.
-    IChunk GetChunk(Coordinates coordinates);
+    //If the chunk that the coordinates point to isn't loaded, it should return null.
+    IChunk? GetChunk(Coordinates coordinates);
 
-    IEntity FindEntity(EntityIdentifier identifier);
+    IEntity? FindEntity(EntityIdentifier identifier);
 }

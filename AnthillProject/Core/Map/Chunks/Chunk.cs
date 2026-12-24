@@ -38,11 +38,12 @@ public class Chunk : TiledObject<ITile>, IChunk{
     
     public Coordinates SaveCoordinates{get; set;}
     public void OnUnload(){
-        foreach(var i in GetAllCoordinates())
-            MiscUtils.TryDispose(GetTile(i.x, i.y));
-        
-        foreach(var i in LoadedEntities)
-            MiscUtils.TryDispose(i);
+        var it = LoadedEntities.Count;
+        for(int i = 0; i < it; i++){
+            var e = LoadedEntities[0];
+            e.CurrentChunk = null;
+        }
+        LoadedEntities.Clear();
     }
     
     public void SummonEntity(IEntity entity){

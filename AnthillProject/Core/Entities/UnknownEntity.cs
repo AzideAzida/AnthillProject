@@ -13,12 +13,6 @@ public class UnknownEntity : Entity{
     public override SKBitmap GetTexture() =>
         GraphicUtils.ArgbBitmap1x1(255, 0, 255);
 
-    public override void Simulate(){
-        base.Simulate();
-    }
-    public override void Init(){
-        base.Init();
-    }
 
     public override string GetProviderIdentifier() => PrID;
     private readonly static string PrID;

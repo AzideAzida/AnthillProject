@@ -135,7 +135,7 @@ public class SingleplayerLocalServer : IServer{
         if(LoadedChunks.TryAdd(coordinates, chunk))
             return chunk;
         
-        return GetChunk(coordinates);
+        return GetChunk(coordinates)!;
     }
 
     public void UnloadAndSaveChunk(Coordinates coordinates){
@@ -145,17 +145,21 @@ public class SingleplayerLocalServer : IServer{
         chunk.OnUnload();
     }
 
-    //If the specified chunk isn't loaded, it'll throw an exception.
-    public IChunk GetChunk(Coordinates coordinates){
+    //If the specified chunk isn't loaded, it'll return null.
+    public IChunk? GetChunk(Coordinates coordinates){
         try{
             return LoadedChunks[coordinates];
         }
         catch(KeyNotFoundException){
-            throw new ArgumentException($"The provided coordinates {coordinates} point to a chunk that isn't loaded! (Did you forget to load it?)");
+            return null;
         }
     }
-    public IEntity FindEntity(EntityIdentifier identifier) =>
-        GetChunk(identifier.ChunkCoordinates).LoadedEntities[identifier.EntityIndex];
+    public IEntity? FindEntity(EntityIdentifier identifier){
+        var chunk = GetChunk(identifier.ChunkCoordinates);
+        if(chunk == null)
+            return null;
+        return chunk.LoadedEntities[identifier.EntityIndex];
+    }
 
     public void SaveChunk(IChunk chunk){
         SaveManager.SaveChunkIntoSave(SaveID, chunk);

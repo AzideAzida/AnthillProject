@@ -40,11 +40,14 @@ public class SilkDotNetLocalClient : IClient{
             float RelativizeY() => MathF.Floor(MathUtils.GetDecimals(Game.Player.Position.Y) * GetTileTextureHeight() /*- (WinSize.Y / 2)*/);
 
             Canvas.Clear(SKColors.Aqua);
-
+            ITile tile = null!;
             //Tile rendering.
             for(byte x = 0; x < GetImageWidthInTiles(); x++)
                 for(byte y = 0; y < GetImageHeightInTiles(); y++){
-                    Draw(GetTileTexture(Profile.GetTile(new Coordinates(x, y))),
+                    tile = Profile.GetTile(new Coordinates(x, y));
+                    if(tile == null)
+                        continue;
+                    Draw(GetTileTexture(tile),
                                         x * GetTileTextureWidth () - RelativizeX(),
                         InvertYPosition(y * GetTileTextureHeight() - RelativizeY())
                     );
@@ -70,11 +73,11 @@ public class SilkDotNetLocalClient : IClient{
             Canvas.Flush();
         }
         protected virtual SKBitmap GetTileTexture(ITile tile) =>
-        GraphicUtils.ResizeImage(
-            tile.GetTexture(),
-            GetTileTextureWidth(),
-            GetTileTextureHeight()
-        );
+            GraphicUtils.ResizeImage(
+                tile.GetTexture(),
+                GetTileTextureWidth(),
+                GetTileTextureHeight()
+            );
     
         protected virtual SKBitmap GetEntityTexture(IEntity entity){
             var size = entity.GetSize();

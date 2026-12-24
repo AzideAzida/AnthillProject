@@ -46,7 +46,7 @@ public sealed class SingleplayerPlayerEntity : Entity, IPlayer{
             }
         };
     }
-    public const float Speed = 0.1f;
+    public const float Speed = 0.2f;
     private Vector2 CurrentSpeed;
 
     public SingleplayerPlayerEntity(EntityProviderArgs i) : base(i){}
@@ -57,10 +57,8 @@ public sealed class SingleplayerPlayerEntity : Entity, IPlayer{
     public override SKBitmap GetTexture() =>
         GraphicUtils.ArgbBitmap1x1(0, 0, 0);
 
-    public override void Simulate(){
-        base.Simulate();
-
-        Velocity = CurrentSpeed;
+    protected override void OnSimulation(){
+        Velocity += CurrentSpeed;
         
         void Load(int x, int y){
             if(CurrentChunk == null)
@@ -78,7 +76,7 @@ public sealed class SingleplayerPlayerEntity : Entity, IPlayer{
         Load(-1, 0); Load(0, 0); Load(1, 0);
         Load(-1,-1); Load(0,-1); Load(1,-1);
     }
-    public override void Init(){
+    protected override void OnInit(){
         Reference = new WeakReference<SingleplayerPlayerEntity>(this);
         if(!Players.Contains(Reference))
             Players.Add(Reference);
