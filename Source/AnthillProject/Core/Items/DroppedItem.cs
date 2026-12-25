@@ -1,4 +1,5 @@
 using System.Numerics;
+using AnthillProject.Core.Client.Texturing.Textures;
 using AnthillProject.Core.Entities;
 using AnthillProject.Core.Entities.Player;
 using AnthillProject.Core.Items.Containers;
@@ -16,7 +17,7 @@ public sealed class DroppedItem : IEntity{
     public Vector2 GetSize() =>
         new Vector2(0.1f);
 
-    public SKBitmap GetTexture() => Inventory.GetItem(0).GetTexture();
+    public ITexture GetTexture() => Inventory.GetItem(0).GetTexture();
 
     public void Init(){}
 

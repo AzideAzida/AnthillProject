@@ -12,7 +12,7 @@ using SkiaSharp;
 
 namespace AnthillProject.Core.Client;
 
-//TODO: Violently resizing the window seems to skyrocket memory usage. WTF?
+//FIXME: Violently resizing the window seems to skyrocket memory usage. WTF?
 public class SilkDotNetLocalClient : IClient{
     #region Rendering
         private Vector2D<int> DrawingSize;
@@ -74,14 +74,14 @@ public class SilkDotNetLocalClient : IClient{
         }
         protected virtual SKBitmap GetTileTexture(ITile tile) =>
             GraphicUtils.ResizeImage(
-                tile.GetTexture(),
+                tile.GetTexture().Bitmap,
                 GetTileTextureWidth(),
                 GetTileTextureHeight()
             );
     
         protected virtual SKBitmap GetEntityTexture(IEntity entity){
             var size = entity.GetSize();
-            return GraphicUtils.ResizeImage(entity.GetTexture(), 
+            return GraphicUtils.ResizeImage(entity.GetTexture().Bitmap,
                 (int)(size.X * GetTileTextureWidth ()),
                 (int)(size.Y * GetTileTextureHeight())
             );

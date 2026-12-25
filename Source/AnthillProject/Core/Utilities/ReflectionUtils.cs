@@ -15,7 +15,7 @@ public static class ReflectionUtils{
     }
 
     //This is considered a reflection utility because this retrieves embedded resources from the assembly.
-    public static SKBitmap RetrieveTexture(string name){
+    public static SKBitmap RetrieveBitmap(string name){
         using var stream = AnthillProjectAssembly.GetManifestResourceStream($"AnthillProject.Resources.Textures.{name}");
         return SKBitmap.Decode(stream);
     }

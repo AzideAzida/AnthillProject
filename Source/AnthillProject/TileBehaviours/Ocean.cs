@@ -1,22 +1,16 @@
 using SkiaSharp;
 using AnthillProject.Core.Map.Tiles;
 using AnthillProject.Core.Utilities;
+using AnthillProject.Core.Client.Texturing.Textures;
 namespace AnthillProject.TileBehaviours;
 
 public class Ocean : Tile{
-    private readonly static SKBitmap Texture = ReflectionUtils.RetrieveTexture($"Tiles.{nameof(Ocean)}.png");
-    public override SKBitmap GetTexture() => Texture;
-    public override void Simulate(){
-        base.Simulate();
-    }
-    
-    public override void Init(){
-        base.Init();
-    }
+    private readonly static RegistryBoundTexture Texture = new RegistryBoundTexture(ReflectionUtils.RetrieveBitmap($"Tiles.{nameof(Ocean)}.png"));
+    public override ITexture GetTexture() => Texture;
 
     public Ocean(TileProviderArgs Args):base(Args){}
 
-        public override string GetProviderIdentifier() => PrID;
+    public override string GetProviderIdentifier() => PrID;
     private readonly static string PrID;
     static Ocean() => PrID = typeof(
            Ocean).FullName!;

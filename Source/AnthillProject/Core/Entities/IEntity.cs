@@ -3,6 +3,7 @@ using AnthillProject.Core.Map.Chunks;
 using AnthillProject.Core.Interfaces;
 using AnthillProject.Core.Providing;
 using AnthillProject.Core.Items.Containers;
+using AnthillProject.Core.Client.Texturing;
 
 namespace AnthillProject.Core.Entities;
 public interface IEntity : IProvidable, ISimulable, IInitializable, ITextured{

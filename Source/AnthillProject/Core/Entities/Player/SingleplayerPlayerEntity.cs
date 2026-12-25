@@ -54,9 +54,6 @@ public sealed class SingleplayerPlayerEntity : Entity, IPlayer{
     public override Vector2 GetSize() =>
         new Vector2(0.25f);
 
-    public override SKBitmap GetTexture() =>
-        GraphicUtils.ArgbBitmap1x1(0, 0, 0);
-
     protected override void OnSimulation(){
         Velocity += CurrentSpeed;
         

@@ -9,6 +9,7 @@ using SkiaSharp;
 using AnthillProject.Core.Utilities;
 using AnthillProject.Core.Providing;
 using AnthillProject.Core.Items.Containers;
+using AnthillProject.Core.Client.Texturing.Textures;
 
 namespace AnthillProject.Core.Map.Chunks;
 
@@ -34,7 +35,7 @@ public readonly struct ChunkProfile : IChunk{
         public Vector2 GetSize() =>
             Source.GetSize();
 
-        public SKBitmap GetTexture() =>
+        public ITexture GetTexture() =>
             Source.GetTexture();
         public string GetProviderIdentifier(){
             Unsopported();

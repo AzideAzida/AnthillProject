@@ -1,18 +1,12 @@
 using SkiaSharp;
 using AnthillProject.Core.Map.Tiles;
 using AnthillProject.Core.Utilities;
+using AnthillProject.Core.Client.Texturing.Textures;
 namespace AnthillProject.TileBehaviours;
 
 public class Grassland : Tile{
-    private readonly static SKBitmap Texture = ReflectionUtils.RetrieveTexture($"Tiles.{nameof(Grassland)}.png");
-    public override SKBitmap GetTexture() => Texture;
-    public override void Simulate(){
-        base.Simulate();
-    }
-    
-    public override void Init(){
-        base.Init();
-    }
+    private readonly static RegistryBoundTexture Texture = new RegistryBoundTexture(ReflectionUtils.RetrieveBitmap($"Tiles.{nameof(Grassland)}.png"));
+    public override ITexture GetTexture() => Texture;
 
     public Grassland(TileProviderArgs Args):base(Args){}
 

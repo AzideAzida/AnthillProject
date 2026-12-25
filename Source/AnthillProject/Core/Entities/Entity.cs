@@ -1,9 +1,9 @@
 using System.Numerics;
-using SkiaSharp;
 using AnthillProject.Core.Map.Chunks;
 using AnthillProject.Core.Utilities;
 using AnthillProject.Core.Items.Containers;
 using AnthillProject.Core.Math;
+using AnthillProject.Core.Client.Texturing.Textures;
 
 namespace AnthillProject.Core.Entities;
 
@@ -90,7 +90,8 @@ public abstract class Entity : IEntity{
 
         OnSimulation();
     }
-    public virtual SKBitmap GetTexture() => GraphicUtils.ArgbBitmap1x1(255, 0, 255);
+    private readonly static DefaultTexture Texture = new DefaultTexture();
+    public virtual ITexture GetTexture() => Texture;
     public abstract Vector2 GetSize();
     public abstract string GetProviderIdentifier();
     public Entity(){

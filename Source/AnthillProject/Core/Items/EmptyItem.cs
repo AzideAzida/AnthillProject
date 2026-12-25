@@ -1,3 +1,4 @@
+using AnthillProject.Core.Client.Texturing.Textures;
 using AnthillProject.Core.Entities;
 using AnthillProject.Core.Items.Containers;
 using AnthillProject.Core.Utilities;
@@ -14,8 +15,8 @@ public sealed class EmptyItem : IItem{
     public byte[] GetArbitraryData() => [];
 
     
-    private readonly static SKBitmap Texture;
-    public SKBitmap GetTexture() => Texture;
+    private readonly static RegistryBoundTexture Texture;
+    public ITexture GetTexture() => Texture;
 
     public void Init(){}
 
@@ -32,6 +33,6 @@ public sealed class EmptyItem : IItem{
     static EmptyItem(){
         PrID = typeof(EmptyItem).FullName!;
 
-        Texture = GraphicUtils.ArgbBitmap1x1(0, 0, 0, 0);
+        Texture = new RegistryBoundTexture(GraphicUtils.ArgbBitmap1x1(0, 0, 0, 0));
     }
 }

@@ -1,3 +1,4 @@
+using AnthillProject.Core.Client.Texturing.Textures;
 using AnthillProject.Core.Entities;
 using AnthillProject.Core.Items.Containers;
 using AnthillProject.Core.Utilities;
@@ -16,8 +17,8 @@ public abstract class Item : IItem{
 
     public abstract string GetProviderIdentifier();
 
-    public virtual SKBitmap GetTexture() =>
-        DefaultTexture;
+    public virtual ITexture GetTexture() =>
+        Texture;
 
     public virtual void Init(){}
 
@@ -35,5 +36,5 @@ public abstract class Item : IItem{
 
     public virtual void OnUseBy(IEntity entity){}
 
-    private static SKBitmap DefaultTexture = GraphicUtils.ArgbBitmap1x1(255, 255, 255);
+    private readonly static DefaultTexture Texture = new DefaultTexture();
 }

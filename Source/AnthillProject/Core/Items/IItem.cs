@@ -1,3 +1,4 @@
+using AnthillProject.Core.Client.Texturing;
 using AnthillProject.Core.Entities;
 using AnthillProject.Core.Interfaces;
 using AnthillProject.Core.Items.Containers;

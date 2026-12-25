@@ -13,6 +13,7 @@ using AnthillProject.Core.Utilities;
 using AnthillProject.Core.Items;
 using AnthillProject.Core.Entities.Player;
 using AnthillProject.Core.Items.Containers;
+using AnthillProject.Core.Client.Texturing;
 
 namespace AnthillProject.Core;
 public static class Game{
@@ -23,6 +24,7 @@ public static class Game{
     public static IInstanceProviderManager InstanceProviderManager;
     public static IPersistentDataManager PersistentDataManager;
     public static ISaveManager SaveManager;
+    public static ITextureRegistry TextureRegistry;
     public static IPlayer Player;
     static Game(){
 
@@ -32,13 +34,13 @@ public static class Game{
             throw new InvalidOperationException("Cannot initialize Game because it has already been initialized!");
         
         HasBeenInitialized = true;
-        new SimplexChunkGenerator().Generate(new Chunk());
         
         //Deletes all persistent data. This is only temporary until I work all the kinks out of the persistence system.
         if(Directory.Exists("./PersistentData"))
             Directory.Delete("./PersistentData", true);
 
         InstanceProviderManager = new DefaultInstanceProviderManager();
+        TextureRegistry = new TextureRegistry();
         Client = new SilkDotNetLocalClient();
 
         ProviderUtilities.DynamicallyLoadAllProvidersOfTypeInAssembly<ITile             , TileProviderArgs          >(ReflectionUtils.AnthillProjectAssembly);
